@@ -5,12 +5,14 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { maternity, newborn } from "@/lib/content";
-import { categoryLabel, type Photo } from "@/lib/photos";
+import { categoryLabel, photos as catalogue, type Photo } from "@/lib/photos";
 
 type Props = {
   photos: Photo[];
   index: number;
   onIndexChange: (index: number) => void;
+  /** Отваря друга група — когато подобният кадър не е в текущата. */
+  onOpen: (photos: Photo[], src: string) => void;
   onClose: () => void;
 };
 
@@ -18,7 +20,11 @@ const serviceFor = { maternity, newborn } as const;
 
 // Closeup изглед в стил Pinterest: снимката вляво, детайли и „Още кадри“ вдясно.
 // На мобилен: цял екран, снимката отгоре, подобните кадри отдолу; swipe за смяна.
-export function PhotoViewer({ photos, index, onIndexChange, onClose }: Props) {
+const RELATED = 9;
+
+const uniq = (list: Photo[]) => [...new Map(list.map((p) => [p.src, p])).values()];
+
+export function PhotoViewer({ photos, index, onIndexChange, onOpen, onClose }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const backRef = useRef<HTMLButtonElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -31,10 +37,20 @@ export function PhotoViewer({ photos, index, onIndexChange, onClose }: Props) {
     [index, count, onIndexChange],
   );
 
-  const related = photos
-    .map((p, i) => ({ p, i }))
-    .filter(({ p, i }) => i !== index && p.category === photo.category)
-    .slice(0, 9);
+  // Подобни кадри: 9 (3 реда) — първо от същия вид (от групата, после от целия сайт),
+  // а ако не стигат — и от другия вид.
+  const pool = uniq([...photos, ...Object.values(catalogue)]);
+  const others = pool.filter((p) => p.src !== photo.src);
+  const related = [
+    ...others.filter((p) => p.category === photo.category),
+    ...others.filter((p) => p.category !== photo.category),
+  ].slice(0, RELATED);
+
+  const showRelated = (p: Photo) => {
+    const i = photos.findIndex((x) => x.src === p.src);
+    if (i >= 0) onIndexChange(i);
+    else onOpen(pool, p.src);
+  };
 
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
@@ -166,11 +182,11 @@ export function PhotoViewer({ photos, index, onIndexChange, onClose }: Props) {
               <div className="mt-10">
                 <p className="mb-4 text-[0.95rem] font-semibold text-ink">Още кадри</p>
                 <ul className="columns-3 gap-2">
-                  {related.map(({ p, i }) => (
+                  {related.map((p) => (
                     <li key={p.src} className="mb-2 break-inside-avoid">
                       <button
                         type="button"
-                        onClick={() => onIndexChange(i)}
+                        onClick={() => showRelated(p)}
                         className="group block w-full overflow-hidden rounded-xl bg-sand"
                         aria-label={`Покажи: ${p.alt}`}
                       >

@@ -30,6 +30,7 @@ export function PhotoViewerProvider({ children }: { children: React.ReactNode })
           photos={state.photos}
           index={state.index}
           onIndexChange={(index) => setState((s) => (s ? { ...s, index } : s))}
+          onOpen={open}
           onClose={() => setState(null)}
         />
       )}
