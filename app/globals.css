@@ -217,6 +217,38 @@
   animation: settle 2.4s var(--ease-soft) both;
 }
 
+/* Заглавие, което се изписва буква по буква */
+@keyframes type-char {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+.type-char {
+  animation: type-char 0.35s ease-out both;
+  animation-delay: var(--delay, 0ms);
+}
+
+/* Влизане отляво */
+@keyframes from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-48px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.anim-from-left {
+  animation: from-left 1.2s var(--ease-soft) both;
+  animation-delay: var(--delay, 0ms);
+}
+
 /* Closeup изглед на снимка */
 @keyframes fade-in {
   from {
@@ -324,6 +356,8 @@ html.is-loading {
 }
 /* Докато loader-ът е отгоре, анимациите на страницата чакат */
 html.is-loading .anim-rise,
+html.is-loading .anim-from-left,
+html.is-loading .type-char,
 html.is-loading .anim-unveil,
 html.is-loading .anim-settle,
 html.is-loading .page-in {

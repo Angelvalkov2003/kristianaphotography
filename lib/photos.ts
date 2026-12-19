@@ -40,6 +40,7 @@ export const photos = {
   fatherKiss: p("/couples/dsc_3970.webp", 1743, 2560, "newborn", "Татко целува челото на повитото си новородено"),
 
   // Бъдещи майки
+  kissFloor: p("/couples/dsc_9263_1.webp", 1707, 2560, "maternity", "Бъдещи родители се целуват, седнали на пода в дънки"),
   foreheadKiss: p("/couples/dsc_9234.webp", 1707, 2560, "maternity", "Партньорът целува челото на бременната жена, прегръщайки я отзад"),
   silhouetteFamily: p("/couples/v-10.webp", 2560, 1707, "maternity", "Силует на семейство: синът целува коремчето, таткото целува мама"),
   ultrasound: p("/couples/dp_16.webp", 1993, 2560, "maternity", "Силует на бъдещи родители пред проекция на ултразвукова снимка на бебето"),

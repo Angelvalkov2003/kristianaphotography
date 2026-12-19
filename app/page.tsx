@@ -55,33 +55,65 @@ export default function Home() {
   );
 }
 
+// Заглавието — ред по ред, буква по буква.
+const HEADLINE: { text: string; className?: string }[][] = [
+  [{ text: "Фотосесии" }],
+  [{ text: "за бъдещи майки", className: "italic text-taupe-deep" }],
+  [{ text: "и", className: "font-light italic" }, { text: " новородени" }],
+];
+const TYPE_START = 250;
+const TYPE_STEP = 42;
+const TYPE_CHARS = HEADLINE.flat().reduce((n, part) => n + part.text.length, 0);
+const TYPE_END = TYPE_START + TYPE_CHARS * TYPE_STEP + 150;
+
+function TypedHeading() {
+  let i = 0;
+  const label = HEADLINE.map((line) => line.map((p) => p.text).join("")).join(" ");
+  return (
+    <h1
+      aria-label={label}
+      className="mt-7 text-[2.9rem] leading-[0.98] sm:text-7xl lg:text-[4.2rem] xl:text-[5.4rem] 2xl:text-[6.2rem]"
+    >
+      {HEADLINE.map((line, l) => (
+        <span key={l} aria-hidden className="block">
+          {line.map((part, k) => (
+            <span key={k} className={part.className}>
+              {[...part.text].map((ch, c) => (
+                <span
+                  key={c}
+                  className="type-char"
+                  style={{ ["--delay" as string]: `${TYPE_START + i++ * TYPE_STEP}ms` }}
+                >
+                  {ch}
+                </span>
+              ))}
+            </span>
+          ))}
+        </span>
+      ))}
+    </h1>
+  );
+}
+
 function Hero() {
   return (
     <section className="relative overflow-hidden pt-24 lg:pt-0">
       <div className="mx-auto grid max-w-[1600px] gap-12 px-5 sm:px-8 lg:min-h-svh lg:grid-cols-12 lg:gap-0 lg:px-12">
         <div className="relative z-10 flex flex-col justify-center lg:col-span-6 lg:py-32 lg:pr-12">
-          <p className="eyebrow anim-rise" style={{ ["--delay" as string]: "150ms" }}>
+          {/* 1) заглавието се изписва; 2) отляво идват надписът и текстът; 3) отдолу — бутоните */}
+          <p className="eyebrow anim-from-left" style={{ ["--delay" as string]: `${TYPE_END}ms` }}>
             {site.role} · {site.city}
           </p>
-          <h1
-            className="anim-rise mt-7 text-[2.9rem] leading-[0.98] sm:text-7xl lg:text-[4.2rem] xl:text-[5.4rem] 2xl:text-[6.2rem]"
-            style={{ ["--delay" as string]: "300ms" }}
-          >
-            Фотосесии{" "}
-            <span className="block italic text-taupe-deep">за бъдещи майки</span>{" "}
-            <span className="block">
-              <span className="font-light italic">и</span> новородени
-            </span>
-          </h1>
+          <TypedHeading />
           <p
-            className="anim-rise mt-8 max-w-md text-base leading-relaxed text-muted sm:text-lg"
-            style={{ ["--delay" as string]: "500ms" }}
+            className="anim-from-left mt-8 max-w-md text-base leading-relaxed text-muted sm:text-lg"
+            style={{ ["--delay" as string]: `${TYPE_END + 200}ms` }}
           >
             Стилни, естествени и елегантни кадри от моето фотографско студио в Пловдив.
           </p>
           <div
             className="anim-rise mt-11 flex flex-wrap items-center gap-x-10 gap-y-6"
-            style={{ ["--delay" as string]: "650ms" }}
+            style={{ ["--delay" as string]: `${TYPE_END + 550}ms` }}
           >
             <Link href="/kontakti" className="btn btn-solid">
               Запази час
@@ -98,14 +130,14 @@ function Hero() {
             style={{ ["--delay" as string]: "100ms" }}
           >
             <Image
-              src={ph.profileRose.src}
-              alt={ph.profileRose.alt}
+              src={ph.kissFloor.src}
+              alt={ph.kissFloor.alt}
               fill
               preload
               sizes="(min-width: 1024px) 50vw, 100vw"
-              className="anim-settle object-cover object-[72%_50%]"
+              className="anim-settle object-cover object-[50%_38%]"
             />
-            <PhotoTrigger photo={ph.profileRose} group={portfolio} className="absolute inset-0" />
+            <PhotoTrigger photo={ph.kissFloor} group={portfolio} className="absolute inset-0" />
           </div>
 
           {/* Малък кадър-акцент, който „излиза“ извън рамката */}

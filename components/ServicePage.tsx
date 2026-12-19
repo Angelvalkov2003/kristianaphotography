@@ -99,7 +99,7 @@ export function ServicePage({ service, number, hero, heroPosition = "50% 50%", s
               {service.eyebrow}
             </h2>
           </div>
-          <Gallery photos={gallery} />
+          <Gallery photos={gallery} fade="sand" />
         </div>
       </section>
 

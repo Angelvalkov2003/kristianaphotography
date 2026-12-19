@@ -19,11 +19,13 @@ type Props = {
   initialFilter?: Filter;
   /** 3 колони (по подразбиране) или 4 на широк екран — за портфолиото. */
   wide?: boolean;
+  /** Цветът на фона под галерията — за избледняването в края. */
+  fade?: "paper" | "sand";
 };
 
 // Masonry решетка в стил Pinterest: обли ъгли, естествените пропорции на всеки кадър,
 // тъмен слой при hover с категория и бутон, closeup изглед при клик.
-export function Gallery({ photos, withFilter = false, initialFilter = "all", wide = false }: Props) {
+export function Gallery({ photos, withFilter = false, initialFilter = "all", wide = false, fade = "paper" }: Props) {
   const [filter, setFilter] = useState<Filter>(initialFilter);
   const open = usePhotoViewer();
 
@@ -58,6 +60,7 @@ export function Gallery({ photos, withFilter = false, initialFilter = "all", wid
         </div>
       )}
 
+      <div className="relative">
       <ul
         key={filter}
         className={`columns-2 gap-2.5 sm:gap-4 ${wide ? "lg:columns-3 xl:columns-4" : "lg:columns-3"}`}
@@ -105,6 +108,22 @@ export function Gallery({ photos, withFilter = false, initialFilter = "all", wid
           </li>
         ))}
       </ul>
+
+      {/* Краят избледнява, сякаш има още кадри отдолу */}
+      <div
+        aria-hidden
+        className={`pointer-events-none absolute inset-x-0 bottom-0 h-[clamp(200px,38vh,380px)] bg-linear-to-b ${
+          fade === "sand" ? "from-sand/0 via-sand/85 to-sand" : "from-paper/0 via-paper/85 to-paper"
+        }`}
+      />
+      <p
+        data-reveal
+        className="pointer-events-none absolute inset-x-0 bottom-6 text-center font-serif text-3xl text-ink-soft italic sm:bottom-10 sm:text-4xl lg:text-5xl"
+      >
+        <span aria-hidden className="mx-auto mb-5 block h-10 w-px bg-taupe" />
+        и още много спомени…
+      </p>
+      </div>
     </div>
   );
 }
