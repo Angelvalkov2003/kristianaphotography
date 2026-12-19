@@ -4,6 +4,7 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { JsonLd } from "@/components/JsonLd";
 import { Loader, loaderBootScript } from "@/components/Loader";
+import { PhotoViewerProvider } from "@/components/PhotoViewerProvider";
 import { RevealObserver } from "@/components/RevealObserver";
 import { site } from "@/lib/site";
 import "./globals.css";
@@ -85,7 +86,7 @@ export default function RootLayout({
         </a>
         <Header />
         <main id="main" className="flex-1">
-          {children}
+          <PhotoViewerProvider>{children}</PhotoViewerProvider>
         </main>
         <Footer />
         <RevealObserver />

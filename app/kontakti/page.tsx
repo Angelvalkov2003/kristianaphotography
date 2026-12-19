@@ -1,9 +1,10 @@
 import Image from "next/image";
 import { ContactForm } from "@/components/ContactForm";
+import { PhotoTrigger } from "@/components/PhotoTrigger";
 import { SocialIcon } from "@/components/SocialIcon";
 import { maternity, newborn } from "@/lib/content";
 import { pageMetadata } from "@/lib/metadata";
-import { photos as ph } from "@/lib/photos";
+import { photos as ph, portfolio } from "@/lib/photos";
 import { contactLinks, site } from "@/lib/site";
 
 export const metadata = pageMetadata(
@@ -61,6 +62,7 @@ export default function ContactPage() {
                 sizes="(min-width: 1024px) 480px, 90vw"
                 className="anim-settle object-cover object-top"
               />
+              <PhotoTrigger photo={ph.fatherGaze} group={portfolio} className="absolute inset-0" />
             </div>
 
             <div className="mx-auto mt-10 max-w-[480px]">

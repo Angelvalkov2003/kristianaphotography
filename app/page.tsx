@@ -2,8 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { FinalCta } from "@/components/FinalCta";
 import { Gallery } from "@/components/Gallery";
+import { PhotoTrigger } from "@/components/PhotoTrigger";
 import { about, maternity, newborn } from "@/lib/content";
-import { photos as ph, type Photo } from "@/lib/photos";
+import { maternityGallery, newbornGallery, photos as ph, portfolio, type Photo } from "@/lib/photos";
 import { site } from "@/lib/site";
 import { pageMetadata } from "@/lib/metadata";
 
@@ -104,6 +105,7 @@ function Hero() {
               sizes="(min-width: 1024px) 50vw, 100vw"
               className="anim-settle object-cover object-[72%_50%]"
             />
+            <PhotoTrigger photo={ph.profileRose} group={portfolio} className="absolute inset-0" />
           </div>
 
           {/* Малък кадър-акцент, който „излиза“ извън рамката */}
@@ -119,6 +121,7 @@ function Hero() {
                 sizes="230px"
                 className="object-cover"
               />
+              <PhotoTrigger photo={ph.froggyBw} group={portfolio} className="absolute inset-0" />
             </div>
           </div>
 
@@ -162,6 +165,7 @@ type ServiceBlockProps = {
 
 function ServiceBlock({ index, service, main, accent, side }: ServiceBlockProps) {
   const imageFirst = side === "left";
+  const gallery = service.slug === "bremenni" ? maternityGallery : newbornGallery;
   return (
     <section
       aria-labelledby={`service-${service.slug}`}
@@ -171,12 +175,9 @@ function ServiceBlock({ index, service, main, accent, side }: ServiceBlockProps)
         <div
           className={`relative lg:col-span-6 ${imageFirst ? "lg:order-1" : "lg:order-2 lg:col-start-7"}`}
         >
-          <Link
-            href={`/${service.slug}`}
+          <div
             data-reveal
             className={`block w-[82%] sm:w-[72%] ${imageFirst ? "" : "ml-auto"}`}
-            tabIndex={-1}
-            aria-hidden
           >
             <div className="photo-zoom relative aspect-[4/5] bg-linen">
               <Image
@@ -186,8 +187,9 @@ function ServiceBlock({ index, service, main, accent, side }: ServiceBlockProps)
                 sizes="(min-width: 1024px) 36vw, 80vw"
                 className="object-cover"
               />
+              <PhotoTrigger photo={main} group={gallery} className="absolute inset-0" />
             </div>
-          </Link>
+          </div>
           <div
             data-reveal
             style={{ ["--reveal-delay" as string]: "200ms" }}
@@ -203,6 +205,7 @@ function ServiceBlock({ index, service, main, accent, side }: ServiceBlockProps)
                 sizes="(min-width: 1024px) 26vw, 52vw"
                 className="object-cover"
               />
+              <PhotoTrigger photo={accent} group={gallery} className="absolute inset-0" />
             </div>
           </div>
         </div>
@@ -274,6 +277,7 @@ function AboutTeaser() {
               sizes="(min-width: 1024px) 420px, 80vw"
               className="object-cover"
             />
+            <PhotoTrigger photo={ph.laceGirl} group={portfolio} className="absolute inset-0" />
           </div>
         </div>
         <div data-reveal className="lg:col-span-6 lg:col-start-7">

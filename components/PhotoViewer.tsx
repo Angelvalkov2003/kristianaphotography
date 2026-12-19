@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { maternity, newborn } from "@/lib/content";
 import { categoryLabel, type Photo } from "@/lib/photos";
@@ -22,7 +22,6 @@ export function PhotoViewer({ photos, index, onIndexChange, onClose }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const backRef = useRef<HTMLButtonElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const touchX = useRef<number | null>(null);
   const photo = photos[index];
   const count = photos.length;
   const service = serviceFor[photo.category];
@@ -119,30 +118,8 @@ export function PhotoViewer({ photos, index, onIndexChange, onClose }: Props) {
           key={photo.src}
           className="sheet-in relative min-h-full bg-paper md:grid md:min-h-0 md:w-full md:max-w-[1080px] md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:overflow-hidden md:rounded-[2rem] md:shadow-[0_24px_80px_rgba(0,0,0,0.35)]"
         >
-          {/* Снимката */}
-          <div
-            className="relative bg-sand md:flex md:items-center md:justify-center"
-            onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
-            onTouchEnd={(e) => {
-              if (touchX.current === null) return;
-              const dx = e.changedTouches[0].clientX - touchX.current;
-              if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
-              touchX.current = null;
-            }}
-          >
-            <Image
-              src={photo.src}
-              alt={photo.alt}
-              width={photo.width}
-              height={photo.height}
-              sizes="(min-width: 768px) 560px, 100vw"
-              preload
-              className="h-auto max-h-[78svh] w-full object-contain md:max-h-[86vh]"
-            />
-            <span className="absolute right-3 bottom-3 rounded-full bg-paper/90 px-3 py-1.5 text-[0.7rem] font-medium text-ink tabular-nums backdrop-blur-sm md:hidden">
-              {pad(index + 1)} / {pad(count)}
-            </span>
-          </div>
+          {/* Снимката, с увеличение за детайлите */}
+          <ZoomImage photo={photo} onSwipe={go} counter={`${pad(index + 1)} / ${pad(count)}`} />
 
           {/* Детайли */}
           <div className="flex flex-col px-5 pt-6 pb-10 md:max-h-[86vh] md:overflow-y-auto md:px-9 md:pt-9">
@@ -233,5 +210,115 @@ function NavButton({ side, onClick }: { side: "left" | "right"; onClick: () => v
         <path d="M11 3 5 9l6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     </button>
+  );
+}
+
+const ZOOM = 2.6;
+
+type ZoomProps = { photo: Photo; onSwipe: (step: number) => void; counter: string };
+
+// Клик (или докосване) увеличава кадъра там, където е посочено; движението на
+// мишката/пръста разглежда детайлите. При увеличение се зарежда пълният файл.
+function ZoomImage({ photo, onSwipe, counter }: ZoomProps) {
+  const [zoomed, setZoomed] = useState(false);
+  const [origin, setOrigin] = useState({ x: 50, y: 50 });
+  const touchStart = useRef<{ x: number; y: number; t: number } | null>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+
+  const pointTo = (clientX: number, clientY: number) => {
+    const r = frameRef.current?.getBoundingClientRect();
+    if (!r) return;
+    setOrigin({
+      x: Math.min(100, Math.max(0, ((clientX - r.left) / r.width) * 100)),
+      y: Math.min(100, Math.max(0, ((clientY - r.top) / r.height) * 100)),
+    });
+  };
+
+  const toggle = (clientX?: number, clientY?: number) => {
+    if (!zoomed && clientX !== undefined && clientY !== undefined) pointTo(clientX, clientY);
+    setZoomed((z) => !z);
+  };
+
+  return (
+    <div className="relative overflow-hidden bg-sand md:flex md:items-center md:justify-center">
+      <div
+        ref={frameRef}
+        role="button"
+        tabIndex={0}
+        aria-pressed={zoomed}
+        aria-label={zoomed ? "Намали снимката" : "Увеличи снимката"}
+        onClick={(e) => toggle(e.clientX, e.clientY)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            toggle();
+          }
+        }}
+        onMouseMove={(e) => zoomed && pointTo(e.clientX, e.clientY)}
+        onTouchStart={(e) => {
+          const t = e.touches[0];
+          touchStart.current = { x: t.clientX, y: t.clientY, t: Date.now() };
+        }}
+        onTouchMove={(e) => {
+          if (zoomed) pointTo(e.touches[0].clientX, e.touches[0].clientY);
+        }}
+        onTouchEnd={(e) => {
+          const s = touchStart.current;
+          touchStart.current = null;
+          if (!s || zoomed) return;
+          const dx = e.changedTouches[0].clientX - s.x;
+          if (Math.abs(dx) > 50) {
+            e.preventDefault();
+            onSwipe(dx < 0 ? 1 : -1);
+          }
+        }}
+        className={`relative w-full outline-none ${zoomed ? "cursor-zoom-out touch-none" : "cursor-zoom-in"}`}
+      >
+        <div
+          className="relative transition-transform duration-700 ease-(--ease-soft)"
+          style={{
+            transform: zoomed ? `scale(${ZOOM})` : "none",
+            transformOrigin: `${origin.x}% ${origin.y}%`,          }}
+        >
+          <Image
+            src={photo.src}
+            alt={photo.alt}
+            width={photo.width}
+            height={photo.height}
+            sizes="(min-width: 768px) 560px, 100vw"
+            preload
+            className="mx-auto h-auto max-h-[78svh] w-full object-contain md:max-h-[86vh]"
+          />
+          {zoomed && (
+            // Пълната резолюция само при увеличение.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={photo.src}
+              alt=""
+              aria-hidden
+              decoding="async"
+              className="fade-in absolute inset-0 h-full w-full object-contain"
+            />
+          )}
+        </div>
+      </div>
+
+      <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-center justify-between">
+        <button
+          type="button"
+          onClick={() => toggle()}
+          className="pointer-events-auto flex h-10 items-center gap-2 rounded-full bg-paper/90 px-4 text-[0.78rem] font-medium text-ink shadow-sm backdrop-blur-sm transition-colors hover:bg-paper"
+        >
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden>
+            <circle cx="7" cy="7" r="5" stroke="currentColor" strokeWidth="1.3" />
+            <path d={zoomed ? "m11 11 3.5 3.5M5 7h4" : "m11 11 3.5 3.5M5 7h4M7 5v4"} stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+          </svg>
+          {zoomed ? "Намали" : "Увеличи"}
+        </button>
+        <span className="rounded-full bg-paper/90 px-3 py-1.5 text-[0.7rem] font-medium text-ink tabular-nums backdrop-blur-sm md:hidden">
+          {counter}
+        </span>
+      </div>
+    </div>
   );
 }

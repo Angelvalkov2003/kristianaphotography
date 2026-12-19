@@ -1,9 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { FinalCta } from "@/components/FinalCta";
+import { PhotoTrigger } from "@/components/PhotoTrigger";
 import { about } from "@/lib/content";
 import { pageMetadata } from "@/lib/metadata";
-import { photos as ph } from "@/lib/photos";
+import { photos as ph, portfolio } from "@/lib/photos";
 
 export const metadata = pageMetadata(
   "За мен",
@@ -29,6 +30,7 @@ export default function AboutPage() {
                   sizes="(min-width: 1024px) 460px, 90vw"
                   className="anim-settle object-cover object-top"
                 />
+                <PhotoTrigger photo={ph.motherCheek} group={portfolio} className="absolute inset-0" />
               </div>
             </div>
           </div>
@@ -58,9 +60,11 @@ export default function AboutPage() {
             <div className="my-16 grid grid-cols-2 gap-4 sm:gap-6">
               <div data-reveal="image" className="relative aspect-[3/4] overflow-hidden bg-sand">
                 <Image src={ph.froggyBw.src} alt={ph.froggyBw.alt} fill sizes="(min-width: 1024px) 22vw, 45vw" className="object-cover" />
+                <PhotoTrigger photo={ph.froggyBw} group={portfolio} className="absolute inset-0" />
               </div>
               <div data-reveal="image" style={{ ["--reveal-delay" as string]: "200ms" }} className="relative mt-12 aspect-[3/4] overflow-hidden bg-sand">
                 <Image src={ph.ultrasound.src} alt={ph.ultrasound.alt} fill sizes="(min-width: 1024px) 22vw, 45vw" className="object-cover" />
+                <PhotoTrigger photo={ph.ultrasound} group={portfolio} className="absolute inset-0" />
               </div>
             </div>
 

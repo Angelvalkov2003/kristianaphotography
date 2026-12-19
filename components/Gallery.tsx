@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useMemo, useState } from "react";
 import { categoryLabel, type Category, type Photo } from "@/lib/photos";
-import { PhotoViewer } from "./PhotoViewer";
+import { usePhotoViewer } from "./PhotoViewerProvider";
 
 type Filter = "all" | Category;
 
@@ -25,7 +25,7 @@ type Props = {
 // тъмен слой при hover с категория и бутон, closeup изглед при клик.
 export function Gallery({ photos, withFilter = false, initialFilter = "all", wide = false }: Props) {
   const [filter, setFilter] = useState<Filter>(initialFilter);
-  const [open, setOpen] = useState<number | null>(null);
+  const open = usePhotoViewer();
 
   const visible = useMemo(
     () => (filter === "all" ? photos : photos.filter((p) => p.category === filter)),
@@ -70,7 +70,7 @@ export function Gallery({ photos, withFilter = false, initialFilter = "all", wid
           >
             <button
               type="button"
-              onClick={() => setOpen(i)}
+              onClick={() => open(visible, photo.src)}
               className="group relative block w-full cursor-zoom-in overflow-hidden rounded-2xl bg-sand sm:rounded-3xl"
               aria-label={`Отвори снимката: ${photo.alt}`}
             >
@@ -105,15 +105,6 @@ export function Gallery({ photos, withFilter = false, initialFilter = "all", wid
           </li>
         ))}
       </ul>
-
-      {open !== null && (
-        <PhotoViewer
-          photos={visible}
-          index={open}
-          onIndexChange={setOpen}
-          onClose={() => setOpen(null)}
-        />
-      )}
     </div>
   );
 }

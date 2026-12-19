@@ -4,6 +4,7 @@ import type { Service } from "@/lib/content";
 import type { Photo } from "@/lib/photos";
 import { FinalCta } from "./FinalCta";
 import { Gallery } from "./Gallery";
+import { PhotoTrigger } from "./PhotoTrigger";
 import { PriceList } from "./PriceList";
 
 type Props = {
@@ -53,6 +54,7 @@ export function ServicePage({ service, number, hero, heroPosition = "50% 50%", s
               className="anim-settle object-cover"
               style={{ objectPosition: heroPosition }}
             />
+            <PhotoTrigger photo={hero} group={gallery} className="absolute inset-0" />
           </div>
         </div>
       </section>
@@ -69,6 +71,7 @@ export function ServicePage({ service, number, hero, heroPosition = "50% 50%", s
               <p className="leading-relaxed text-muted">{service.closing}</p>
               <div data-reveal="image" style={{ ["--reveal-delay" as string]: "300ms" }} className="relative mt-12 hidden aspect-[4/5] w-2/3 overflow-hidden bg-sand lg:block">
                 <Image src={side.src} alt={side.alt} fill sizes="300px" className="object-cover" />
+                <PhotoTrigger photo={side} group={gallery} className="absolute inset-0" />
               </div>
             </div>
           </div>
