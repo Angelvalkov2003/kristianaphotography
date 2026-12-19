@@ -7,14 +7,16 @@ import { about, maternity, newborn } from "@/lib/content";
 import { maternityGallery, newbornGallery, photos as ph, portfolio, type Photo } from "@/lib/photos";
 import { site } from "@/lib/site";
 import { pageMetadata } from "@/lib/metadata";
+import { allKeywords } from "@/lib/seo";
 
 export const metadata = {
   ...pageMetadata(
-    "Фотосесии за бъдещи майки и новородени",
-    "Фотосесии за бременни и новородени в студио в Пловдив. Стилни, естествени и елегантни кадри от фотограф Кристиана Топузова.",
+    "Фотограф Пловдив",
+    "Фотограф в Пловдив – фотосесии за бременни, двойки, новородени и семейства в студио. Kristiana Topuzova Photography – стилни, естествени и елегантни кадри.",
     "/",
+    allKeywords,
   ),
-  title: { absolute: `${site.name} – фотограф Пловдив | Бъдещи майки и новородени` },
+  title: { absolute: `Фотограф Пловдив – бременни, двойки и новородени | ${site.name} (Kristiana Topuzova Photography)` },
 };
 
 const selection: Photo[] = [

@@ -77,13 +77,9 @@ export function Gallery({ photos, withFilter = false, initialFilter = "all", wid
               className="group relative block w-full cursor-zoom-in overflow-hidden rounded-2xl bg-sand sm:rounded-3xl"
               aria-label={`Отвори снимката: ${photo.alt}`}
             >
-              <Image
-                src={photo.src}
-                alt={photo.alt}
-                width={photo.width}
-                height={photo.height}
+              <TileImage
+                photo={photo}
                 sizes={wide ? "(min-width: 1280px) 24vw, (min-width: 1024px) 32vw, 48vw" : "(min-width: 1024px) 32vw, 48vw"}
-                className="h-auto w-full transition-transform duration-[1.4s] ease-(--ease-soft) group-hover:scale-[1.03]"
               />
               {/* Слой при hover */}
               <span
@@ -133,5 +129,26 @@ function ExpandIcon() {
     <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
       <path d="M8.5 1H13v4.5M5.5 13H1V8.5M13 1 8 6M1 13l5-5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
+  );
+}
+
+// Плочка: докато снимката се зарежда — нежен „shimmer“, после плавно се появява.
+function TileImage({ photo, sizes }: { photo: Photo; sizes: string }) {
+  const [loaded, setLoaded] = useState(false);
+  return (
+    <>
+      {!loaded && <span aria-hidden className="shimmer absolute inset-0" />}
+      <Image
+        src={photo.src}
+        alt={photo.alt}
+        width={photo.width}
+        height={photo.height}
+        sizes={sizes}
+        onLoad={() => setLoaded(true)}
+        className={`h-auto w-full transition-[opacity,transform,filter] duration-[1.4s] ease-(--ease-soft) group-hover:scale-[1.03] ${
+          loaded ? "opacity-100 blur-0" : "opacity-0 blur-sm"
+        }`}
+      />
+    </>
   );
 }

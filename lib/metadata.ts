@@ -1,12 +1,20 @@
 import type { Metadata } from "next";
+import { keywords as kw } from "./seo";
 import { site } from "./site";
 
-// Metadata за отделна страница: заглавие, описание, canonical и преглед при споделяне.
-export function pageMetadata(title: string, description: string, path: string): Metadata {
+// Metadata за отделна страница: заглавие, описание, ключови думи, canonical
+// и преглед при споделяне.
+export function pageMetadata(
+  title: string,
+  description: string,
+  path: string,
+  extraKeywords: string[] = [],
+): Metadata {
   const fullTitle = `${title} | ${site.name} – фотограф Пловдив`;
   return {
     title,
     description,
+    keywords: [...new Set([...extraKeywords, ...kw.base])],
     alternates: { canonical: path },
     openGraph: {
       type: "website",

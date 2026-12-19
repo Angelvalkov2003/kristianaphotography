@@ -1,12 +1,14 @@
 import { FinalCta } from "@/components/FinalCta";
 import { Gallery } from "@/components/Gallery";
 import { pageMetadata } from "@/lib/metadata";
+import { keywords } from "@/lib/seo";
 import { portfolio } from "@/lib/photos";
 
 export const metadata = pageMetadata(
-  "Портфолио",
-  "Портфолио с фотосесии на бъдещи майки и новородени от студио в Пловдив – фотограф Кристиана Топузова.",
+  "Портфолио – бременни, новородени и двойки",
+  "Портфолио на фотограф Кристиана Топузова (Kristiana Topuzova Photography) – фотосесии на бременни, двойки, новородени и семейства в студио в Пловдив.",
   "/portfolio",
+  [...keywords.maternity, ...keywords.newborn],
 );
 
 export default function PortfolioPage() {

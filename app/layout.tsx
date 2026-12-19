@@ -4,6 +4,8 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { JsonLd } from "@/components/JsonLd";
 import { Loader, loaderBootScript } from "@/components/Loader";
+import { allKeywords } from "@/lib/seo";
+import { NavProgress } from "@/components/NavProgress";
 import { PhotoViewerProvider } from "@/components/PhotoViewerProvider";
 import { RevealObserver } from "@/components/RevealObserver";
 import { site } from "@/lib/site";
@@ -42,6 +44,11 @@ export const metadata: Metadata = {
   },
   description,
   applicationName: site.brand,
+  keywords: allKeywords,
+  // Код от Google Search Console (HTML tag), когато потвърдиш сайта.
+  ...(process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION
+    ? { verification: { google: process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION } }
+    : {}),
   authors: [{ name: site.name }],
   creator: site.name,
   openGraph: {
@@ -78,6 +85,7 @@ export default function RootLayout({
       <body className="flex min-h-dvh flex-col">
         <script dangerouslySetInnerHTML={{ __html: loaderBootScript }} />
         <Loader />
+        <NavProgress />
         <a
           href="#main"
           className="sr-only z-[60] bg-ink px-4 py-2 text-paper focus:not-sr-only focus:fixed focus:top-3 focus:left-3"

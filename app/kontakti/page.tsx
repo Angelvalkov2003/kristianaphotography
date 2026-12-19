@@ -8,8 +8,8 @@ import { photos as ph, portfolio } from "@/lib/photos";
 import { contactLinks, site } from "@/lib/site";
 
 export const metadata = pageMetadata(
-  "Контакти и запазване на час",
-  "Запазете час за фотосесия за бъдещи майки или новородени в студио в Пловдив – изпратете запитване или пишете във Facebook и Instagram.",
+  "Контакти – запазете час при фотограф в Пловдив",
+  "Запазете час за фотосесия за бременни, двойки или новородени при фотограф Кристиана Топузова в Пловдив – изпратете запитване или пишете във Facebook и Instagram.",
   "/kontakti",
 );
 

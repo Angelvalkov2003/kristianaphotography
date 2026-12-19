@@ -9,8 +9,14 @@ export const site = {
   role: "Фотограф",
   city: "Пловдив",
 
-  // TODO: истинският домейн, без наклонена черта накрая.
-  url: "https://kristianatopuzova.com",
+  // Адресът на сайта — за прегледа при споделяне, sitemap и canonical линковете.
+  // Когато имаш домейн: NEXT_PUBLIC_SITE_URL=https://домейн във Vercel.
+  // Дотогава във Vercel се ползва адресът на проекта (*.vercel.app).
+  url:
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : "http://localhost:3100"),
 
   // TODO: телефон в международен формат, само цифри и +, напр. "+359888123456".
   phone: "",

@@ -1,4 +1,5 @@
 import { maternity, newborn } from "@/lib/content";
+import { keywords } from "@/lib/seo";
 import { contactLinks, site } from "@/lib/site";
 
 export function JsonLd() {
@@ -9,9 +10,11 @@ export function JsonLd() {
     "@type": ["LocalBusiness", "ProfessionalService"],
     "@id": `${site.url}/#business`,
     name: site.brand,
-    alternateName: site.name,
+    alternateName: [site.name, "Kristiana Topuzova", "Kristiana Photography", "Кристиана Топузова фотограф"],
     description:
-      "Фотосесии за бъдещи майки и новородени в студио в Пловдив.",
+      "Фотограф в Пловдив – фотосесии за бременни, двойки, новородени и семейства в студио.",
+    knowsAbout: ["фотосесия за бременни", "фотосесия за двойки", "фотосесия за новородени", "семейна фотосесия"],
+    keywords: keywords.base.join(", "),
     url: site.url,
     image: `${site.url}/opengraph-image.png`,
     logo: `${site.url}/logo-nav.webp`,
@@ -23,8 +26,15 @@ export function JsonLd() {
       addressCountry: "BG",
       ...(site.address ? { streetAddress: site.address } : {}),
     },
-    areaServed: site.city,
-    founder: { "@type": "Person", name: site.name, jobTitle: site.role },
+    areaServed: { "@type": "City", name: site.city },
+    priceRange: "€€",
+    founder: {
+      "@type": "Person",
+      name: site.name,
+      alternateName: "Kristiana Topuzova",
+      jobTitle: "Фотограф",
+      ...(sameAs.length ? { sameAs } : {}),
+    },
     ...(sameAs.length ? { sameAs } : {}),
     makesOffer: [maternity, newborn].map((s) => ({
       "@type": "Offer",
@@ -35,10 +45,20 @@ export function JsonLd() {
     })),
   };
 
+  const website = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${site.url}/#website`,
+    url: site.url,
+    name: site.brand,
+    alternateName: [site.name, "Kristiana Photography"],
+    inLanguage: "bg",
+  };
+
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }}
+      dangerouslySetInnerHTML={{ __html: JSON.stringify([data, website]).replace(/</g, "\\u003c") }}
     />
   );
 }

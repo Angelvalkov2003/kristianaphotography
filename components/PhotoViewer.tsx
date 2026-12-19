@@ -222,6 +222,8 @@ type ZoomProps = { photo: Photo; onSwipe: (step: number) => void; counter: strin
 function ZoomImage({ photo, onSwipe, counter }: ZoomProps) {
   const [zoomed, setZoomed] = useState(false);
   const [origin, setOrigin] = useState({ x: 50, y: 50 });
+  const [loaded, setLoaded] = useState(false);
+  const [fullLoaded, setFullLoaded] = useState(false);
   const touchStart = useRef<{ x: number; y: number; t: number } | null>(null);
   const frameRef = useRef<HTMLDivElement>(null);
 
@@ -287,7 +289,10 @@ function ZoomImage({ photo, onSwipe, counter }: ZoomProps) {
             height={photo.height}
             sizes="(min-width: 768px) 560px, 100vw"
             preload
-            className="mx-auto h-auto max-h-[78svh] w-full object-contain md:max-h-[86vh]"
+            onLoad={() => setLoaded(true)}
+            className={`mx-auto h-auto max-h-[78svh] w-full object-contain transition-[opacity,filter] duration-700 ease-out md:max-h-[86vh] ${
+              loaded ? "opacity-100 blur-0" : "opacity-0 blur-sm"
+            }`}
           />
           {zoomed && (
             // Пълната резолюция само при увеличение.
@@ -297,11 +302,14 @@ function ZoomImage({ photo, onSwipe, counter }: ZoomProps) {
               alt=""
               aria-hidden
               decoding="async"
+              onLoad={() => setFullLoaded(true)}
               className="fade-in absolute inset-0 h-full w-full object-contain"
             />
           )}
         </div>
       </div>
+
+      {(!loaded || (zoomed && !fullLoaded)) && <Spinner />}
 
       <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-center justify-between">
         <button
@@ -319,6 +327,19 @@ function ZoomImage({ photo, onSwipe, counter }: ZoomProps) {
           {counter}
         </span>
       </div>
+    </div>
+  );
+}
+
+// Нежен индикатор, докато кадърът се зарежда.
+function Spinner() {
+  return (
+    <div role="status" className="fade-in pointer-events-none absolute inset-0 flex items-center justify-center">
+      <span className="sr-only">Зареждане…</span>
+      <svg width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden>
+        <circle cx="22" cy="22" r="20" stroke="var(--color-ink)" strokeOpacity="0.1" strokeWidth="1" />
+        <circle cx="22" cy="22" r="20" stroke="var(--color-taupe-deep)" strokeWidth="1.2" strokeLinecap="round" pathLength={100} className="spin-arc" />
+      </svg>
     </div>
   );
 }

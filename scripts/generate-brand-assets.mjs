@@ -10,7 +10,6 @@ const p = (...s) => path.join(root, ...s);
 
 const SRC_ALPHA = p("public", "logo_nobg.webp"); // transparent background
 const BG = { r: 0xf8, g: 0xf5, b: 0xf0 }; // #F8F5F0
-const ACCENT = "#A69383";
 const TRANSPARENT = { r: 0, g: 0, b: 0, alpha: 0 };
 
 const INK = { r: 0x1e, g: 0x1c, b: 0x1a }; // #1E1C1A
@@ -147,25 +146,16 @@ async function icons(logo) {
   return { icon, apple, preview };
 }
 
-async function socialImages(logo) {
-  const W = 1200;
-  const H = 630;
-  const logoW = 760;
-  const logoBuf = await fromRaw(logo).resize({ width: logoW, kernel: "lanczos3" }).png().toBuffer();
-  const inset = 28;
-  const frame = Buffer.from(
-    `<svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">
-      <rect x="${inset + 0.5}" y="${inset + 0.5}" width="${W - inset * 2 - 1}" height="${H - inset * 2 - 1}"
-        fill="none" stroke="${ACCENT}" stroke-width="1" stroke-opacity="0.75"/>
-    </svg>`
-  );
+// Преглед при споделяне (Instagram, Messenger, Viber, WhatsApp, Facebook):
+// самата снимка на логото с нейния бял фон, квадрат 1200×1200.
+// При изрязване до 1.91:1 (Facebook) логото остава в средата и се вижда цяло.
+async function socialImages() {
+  const SIZE = 1200;
   const base = () =>
-    sharp({ create: { width: W, height: H, channels: 3, background: BG } })
-      .composite([
-        { input: frame, top: 0, left: 0 },
-        { input: logoBuf, gravity: "center" },
-      ])
-      .png({ compressionLevel: 9, palette: true, quality: 100, colours: 256, dither: 0.5 });
+    sharp(p("public", "logo.webp"))
+      .resize(SIZE, SIZE, { fit: "contain", background: "#ffffff", kernel: "lanczos3" })
+      .flatten({ background: "#ffffff" })
+      .png({ compressionLevel: 9 });
   const og = await base().toFile(p("app", "opengraph-image.png"));
   const tw = await base().toFile(p("app", "twitter-image.png"));
   return { og, tw };
@@ -174,7 +164,7 @@ async function socialImages(logo) {
 const logo = await trimmedLogo();
 const nav = await navLogos(logo);
 const ico = await icons(logo);
-const social = await socialImages(logo);
+const social = await socialImages();
 await rm(p("app", "favicon.ico"), { force: true });
 
 const fmt = (name, i) => `${name.padEnd(28)} ${i.width}x${i.height}  ${(i.size / 1024).toFixed(1)} KB`;
