@@ -1,65 +1,293 @@
 import Image from "next/image";
+import Link from "next/link";
+import { FinalCta } from "@/components/FinalCta";
+import { Gallery } from "@/components/Gallery";
+import { about, maternity, newborn } from "@/lib/content";
+import { photos as ph, type Photo } from "@/lib/photos";
+import { site } from "@/lib/site";
+import { pageMetadata } from "@/lib/metadata";
+
+export const metadata = {
+  ...pageMetadata(
+    "Фотосесии за бъдещи майки и новородени",
+    "Фотосесии за бременни и новородени в студио в Пловдив. Стилни, естествени и елегантни кадри от фотограф Кристиана Топузова.",
+    "/",
+  ),
+  title: { absolute: `${site.name} – фотограф Пловдив | Бъдещи майки и новородени` },
+};
+
+const selection: Photo[] = [
+  ph.familyBw,
+  ph.woodenBed,
+  ph.handsOnBump,
+  ph.fatherGaze,
+  ph.blueTulle,
+  ph.motherCheek,
+  ph.ultrasound,
+  ph.fatherBlue,
+  ph.blackGown,
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <>
+      <Hero />
+      <Statement />
+      <ServiceBlock
+        index="01"
+        service={maternity}
+        main={ph.foreheadKiss}
+        accent={ph.silhouetteFamily}
+        side="left"
+      />
+      <ServiceBlock
+        index="02"
+        service={newborn}
+        main={ph.pinkPod}
+        accent={ph.blueWrap}
+        side="right"
+      />
+      <Selected />
+      <AboutTeaser />
+      <FinalCta />
+    </>
+  );
+}
+
+function Hero() {
+  return (
+    <section className="relative overflow-hidden pt-24 lg:pt-0">
+      <div className="mx-auto grid max-w-[1600px] gap-12 px-5 sm:px-8 lg:min-h-svh lg:grid-cols-12 lg:gap-0 lg:px-12">
+        <div className="relative z-10 flex flex-col justify-center lg:col-span-6 lg:py-32 lg:pr-12">
+          <p className="eyebrow anim-rise" style={{ ["--delay" as string]: "150ms" }}>
+            {site.role} · {site.city}
           </p>
+          <h1
+            className="anim-rise mt-7 text-[2.9rem] leading-[0.98] sm:text-7xl lg:text-[4.2rem] xl:text-[5.4rem] 2xl:text-[6.2rem]"
+            style={{ ["--delay" as string]: "300ms" }}
+          >
+            Фотосесии{" "}
+            <span className="block italic text-taupe-deep">за бъдещи майки</span>{" "}
+            <span className="block">
+              <span className="font-light italic">и</span> новородени
+            </span>
+          </h1>
+          <p
+            className="anim-rise mt-8 max-w-md text-base leading-relaxed text-muted sm:text-lg"
+            style={{ ["--delay" as string]: "500ms" }}
+          >
+            Стилни, естествени и елегантни кадри от моето фотографско студио в Пловдив.
+          </p>
+          <div
+            className="anim-rise mt-11 flex flex-wrap items-center gap-x-10 gap-y-6"
+            style={{ ["--delay" as string]: "650ms" }}
+          >
+            <Link href="/kontakti" className="btn btn-solid">
+              Запази час
+            </Link>
+            <Link href="/portfolio" className="cta text-ink">
+              Портфолио
+            </Link>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+
+        <div className="relative lg:col-span-6 lg:py-28">
+          <div
+            className="anim-unveil relative aspect-[4/5] overflow-hidden bg-sand sm:aspect-[5/4] lg:aspect-auto lg:h-full"
+            style={{ ["--delay" as string]: "100ms" }}
           >
             <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+              src={ph.profileRose.src}
+              alt={ph.profileRose.alt}
+              fill
+              preload
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              className="anim-settle object-cover object-[72%_50%]"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+          </div>
+
+          {/* Малък кадър-акцент, който „излиза“ извън рамката */}
+          <div
+            className="anim-rise absolute -bottom-2 -left-10 hidden w-[24%] max-w-[230px] border-[10px] border-paper xl:block"
+            style={{ ["--delay" as string]: "900ms" }}
           >
-            Documentation
-          </a>
+            <div className="relative aspect-[2/3]">
+              <Image
+                src={ph.froggyBw.src}
+                alt={ph.froggyBw.alt}
+                fill
+                sizes="230px"
+                className="object-cover"
+              />
+            </div>
+          </div>
+
         </div>
-      </main>
-    </div>
+      </div>
+
+      <div
+        aria-hidden
+        className="anim-rise absolute bottom-8 left-12 hidden items-center gap-4 text-[0.62rem] tracking-[0.4em] text-muted uppercase lg:flex"
+        style={{ ["--delay" as string]: "1200ms" }}
+      >
+        <span className="block h-px w-12 bg-ink/40" />
+        Скрол
+      </div>
+    </section>
+  );
+}
+
+function Statement() {
+  return (
+    <section className="px-5 py-28 sm:px-8 sm:py-36 lg:py-48">
+      <div data-reveal className="mx-auto max-w-5xl text-center">
+        <span aria-hidden className="mx-auto mb-12 block h-16 w-px bg-taupe" />
+        <p className="font-serif text-[1.9rem] leading-[1.25] font-light text-ink sm:text-5xl lg:text-[3.6rem]">
+          Вярвам, че всеки детайл има значение – от светлината и цветовете до{" "}
+          <em className="text-taupe-deep">най-малкия жест</em> пред обектива.
+        </p>
+        <p className="mt-10 font-script text-4xl text-taupe-deep">{about.signature}</p>
+      </div>
+    </section>
+  );
+}
+
+type ServiceBlockProps = {
+  index: string;
+  service: typeof maternity;
+  main: Photo;
+  accent: Photo;
+  side: "left" | "right";
+};
+
+function ServiceBlock({ index, service, main, accent, side }: ServiceBlockProps) {
+  const imageFirst = side === "left";
+  return (
+    <section
+      aria-labelledby={`service-${service.slug}`}
+      className={`py-20 sm:py-28 lg:py-36 ${imageFirst ? "" : "bg-sand"}`}
+    >
+      <div className="mx-auto grid max-w-[1600px] items-center gap-14 px-5 sm:px-8 lg:grid-cols-12 lg:gap-10 lg:px-12">
+        <div
+          className={`relative lg:col-span-6 ${imageFirst ? "lg:order-1" : "lg:order-2 lg:col-start-7"}`}
+        >
+          <Link
+            href={`/${service.slug}`}
+            data-reveal
+            className={`block w-[82%] sm:w-[72%] ${imageFirst ? "" : "ml-auto"}`}
+            tabIndex={-1}
+            aria-hidden
+          >
+            <div className="photo-zoom relative aspect-[4/5] bg-linen">
+              <Image
+                src={main.src}
+                alt={main.alt}
+                fill
+                sizes="(min-width: 1024px) 36vw, 80vw"
+                className="object-cover"
+              />
+            </div>
+          </Link>
+          <div
+            data-reveal
+            style={{ ["--reveal-delay" as string]: "200ms" }}
+            className={`absolute -bottom-10 w-[52%] border-[8px] sm:-bottom-14 sm:w-[44%] sm:border-[12px] ${
+              imageFirst ? "right-0 border-paper" : "left-0 border-sand"
+            }`}
+          >
+            <div className="relative aspect-[3/2]">
+              <Image
+                src={accent.src}
+                alt={accent.alt}
+                fill
+                sizes="(min-width: 1024px) 26vw, 52vw"
+                className="object-cover"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div
+          data-reveal
+          className={`mt-10 lg:col-span-5 lg:mt-0 ${
+            imageFirst ? "lg:order-2 lg:col-start-8" : "lg:order-1 lg:col-start-1"
+          }`}
+        >
+          <div className="flex items-baseline gap-5">
+            <span className="font-serif text-5xl text-taupe italic sm:text-6xl">{index}</span>
+            <span className="h-px flex-1 bg-ink/15" />
+            <span className="eyebrow">{service.eyebrow}</span>
+          </div>
+          <h2 id={`service-${service.slug}`} className="mt-8 text-4xl sm:text-5xl lg:text-[3.6rem]">
+            {service.title}
+          </h2>
+          <p className="mt-7 text-[1.05rem] leading-relaxed text-ink-soft">{service.intro}</p>
+          <p className="mt-5 border-l border-taupe pl-5 text-sm leading-relaxed text-muted">
+            {service.timing}
+          </p>
+          <div className="mt-10 flex flex-wrap items-center justify-between gap-6 border-y border-ink/15 py-6">
+            <p className="font-serif text-2xl">
+              <span className="text-muted italic">Пакет –</span>{" "}
+              <span className="text-3xl">{service.priceValue} €</span>
+            </p>
+            <Link href={`/${service.slug}`} className="cta text-ink">
+              Виж повече
+            </Link>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Selected() {
+  return (
+    <section className="py-24 sm:py-32 lg:py-40">
+      <div className="mx-auto max-w-[1600px] px-5 sm:px-8 lg:px-12">
+        <div data-reveal className="mb-14 flex flex-col gap-6 sm:mb-20 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="eyebrow">Портфолио</p>
+            <h2 className="mt-5 text-5xl sm:text-6xl lg:text-7xl">
+              Избрани <em className="text-taupe-deep">кадри</em>
+            </h2>
+          </div>
+          <Link href="/portfolio" className="cta text-ink">
+            Цялото портфолио
+          </Link>
+        </div>
+        <Gallery photos={selection} />
+      </div>
+    </section>
+  );
+}
+
+function AboutTeaser() {
+  return (
+    <section className="bg-sand py-24 sm:py-32 lg:py-40">
+      <div className="mx-auto grid max-w-[1400px] items-center gap-16 px-5 sm:px-8 lg:grid-cols-12 lg:gap-10 lg:px-12">
+        <div data-reveal className="mx-auto w-full max-w-[420px] lg:col-span-5 lg:mx-0">
+          <div className="arch relative aspect-[3/4] bg-linen">
+            <Image
+              src={ph.laceGirl.src}
+              alt={ph.laceGirl.alt}
+              fill
+              sizes="(min-width: 1024px) 420px, 80vw"
+              className="object-cover"
+            />
+          </div>
+        </div>
+        <div data-reveal className="lg:col-span-6 lg:col-start-7">
+          <p className="eyebrow">За мен</p>
+          <h2 className="mt-6 text-5xl sm:text-6xl">{about.greeting}</h2>
+          <p className="mt-8 font-serif text-2xl leading-snug text-ink-soft italic sm:text-[1.7rem]">
+            {about.lead}
+          </p>
+          <p className="mt-6 max-w-xl leading-relaxed text-muted">{about.paragraphs[0]}</p>
+          <Link href="/za-men" className="cta mt-10 text-ink">
+            Повече за мен
+          </Link>
+        </div>
+      </div>
+    </section>
   );
 }

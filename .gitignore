@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# original full-size photos (moved here by npm run images)
+/originals/
+
+# local Claude Code config
+/.claude/
