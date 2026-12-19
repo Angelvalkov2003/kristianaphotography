@@ -67,7 +67,7 @@ export function ServicePage({ service, number, hero, heroPosition = "50% 50%", s
               </p>
               <span aria-hidden className="my-10 block h-px w-16 bg-taupe" />
               <p className="leading-relaxed text-muted">{service.closing}</p>
-              <div className="relative mt-12 hidden aspect-[4/5] w-2/3 overflow-hidden bg-sand lg:block">
+              <div data-reveal="image" style={{ ["--reveal-delay" as string]: "300ms" }} className="relative mt-12 hidden aspect-[4/5] w-2/3 overflow-hidden bg-sand lg:block">
                 <Image src={side.src} alt={side.alt} fill sizes="300px" className="object-cover" />
               </div>
             </div>

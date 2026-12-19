@@ -55,11 +55,11 @@ export default function AboutPage() {
               <p data-reveal>{p2}</p>
             </div>
 
-            <div data-reveal className="my-16 grid grid-cols-2 gap-4 sm:gap-6">
-              <div className="relative aspect-[3/4] bg-sand">
+            <div className="my-16 grid grid-cols-2 gap-4 sm:gap-6">
+              <div data-reveal="image" className="relative aspect-[3/4] overflow-hidden bg-sand">
                 <Image src={ph.froggyBw.src} alt={ph.froggyBw.alt} fill sizes="(min-width: 1024px) 22vw, 45vw" className="object-cover" />
               </div>
-              <div className="relative mt-12 aspect-[3/4] bg-sand">
+              <div data-reveal="image" style={{ ["--reveal-delay" as string]: "200ms" }} className="relative mt-12 aspect-[3/4] overflow-hidden bg-sand">
                 <Image src={ph.ultrasound.src} alt={ph.ultrasound.alt} fill sizes="(min-width: 1024px) 22vw, 45vw" className="object-cover" />
               </div>
             </div>

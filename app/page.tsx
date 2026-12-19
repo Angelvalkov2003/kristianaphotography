@@ -195,7 +195,7 @@ function ServiceBlock({ index, service, main, accent, side }: ServiceBlockProps)
               imageFirst ? "right-0 border-paper" : "left-0 border-sand"
             }`}
           >
-            <div className="relative aspect-[3/2]">
+            <div data-reveal="image" style={{ ["--reveal-delay" as string]: "350ms" }} className="relative aspect-[3/2] overflow-hidden">
               <Image
                 src={accent.src}
                 alt={accent.alt}
@@ -266,7 +266,7 @@ function AboutTeaser() {
     <section className="bg-sand py-24 sm:py-32 lg:py-40">
       <div className="mx-auto grid max-w-[1400px] items-center gap-16 px-5 sm:px-8 lg:grid-cols-12 lg:gap-10 lg:px-12">
         <div data-reveal className="mx-auto w-full max-w-[420px] lg:col-span-5 lg:mx-0">
-          <div className="arch relative aspect-[3/4] bg-linen">
+          <div data-reveal="image" className="arch relative aspect-[3/4] bg-linen">
             <Image
               src={ph.laceGirl.src}
               alt={ph.laceGirl.alt}

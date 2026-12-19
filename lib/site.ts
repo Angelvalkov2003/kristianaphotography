@@ -22,9 +22,8 @@ export const site = {
   address: "",
 
   social: {
-    // TODO: пълни линкове, напр. "https://www.instagram.com/потребител".
-    instagram: "",
-    facebook: "",
+    instagram: "https://www.instagram.com/kristianatopuzova_photography/",
+    facebook: "https://www.facebook.com/KristianaTopuzovaphotography/",
   },
 } as const;
 

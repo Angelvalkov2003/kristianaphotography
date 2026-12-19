@@ -3,6 +3,7 @@ import { Cormorant_Garamond, Great_Vibes, Manrope } from "next/font/google";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { JsonLd } from "@/components/JsonLd";
+import { Loader, loaderBootScript } from "@/components/Loader";
 import { RevealObserver } from "@/components/RevealObserver";
 import { site } from "@/lib/site";
 import "./globals.css";
@@ -69,10 +70,13 @@ export default function RootLayout({
   return (
     <html
       lang="bg"
+      suppressHydrationWarning
       data-scroll-behavior="smooth"
       className={`${cormorant.variable} ${manrope.variable} ${script.variable} antialiased`}
     >
       <body className="flex min-h-dvh flex-col">
+        <script dangerouslySetInnerHTML={{ __html: loaderBootScript }} />
+        <Loader />
         <a
           href="#main"
           className="sr-only z-[60] bg-ink px-4 py-2 text-paper focus:not-sr-only focus:fixed focus:top-3 focus:left-3"

@@ -5,7 +5,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { logo } from "@/lib/brand";
-import { nav, site, contactLinks } from "@/lib/site";
+import { contactLinks, nav, site } from "@/lib/site";
+import { SocialIcon } from "./SocialIcon";
+
+// В основното меню „Контакти“ е бутонът „Запази час“.
+const links = nav.filter((item) => item.href !== "/kontakti");
 
 export function Header() {
   const pathname = usePathname();
@@ -13,6 +17,7 @@ export function Header() {
   const [open, setOpen] = useState(false);
   const [lastPath, setLastPath] = useState(pathname);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
 
   // Затваряне на менюто при смяна на страницата.
   if (lastPath !== pathname) {
@@ -37,143 +42,190 @@ export function Header() {
     };
     document.documentElement.style.overflow = "hidden";
     window.addEventListener("keydown", onKey);
+    const t = window.setTimeout(() => drawerRef.current?.querySelector<HTMLElement>("a")?.focus(), 350);
     return () => {
       document.documentElement.style.overflow = "";
       window.removeEventListener("keydown", onKey);
+      window.clearTimeout(t);
     };
   }, [open]);
 
   const isActive = (href: string) => pathname === href;
 
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-700 ease-(--ease-soft) ${
-        scrolled && !open
-          ? "border-b border-ink/8 bg-paper/80 backdrop-blur-md"
-          : "border-b border-transparent bg-transparent"
-      }`}
-    >
-      <div
-        className={`mx-auto flex max-w-[1600px] items-center justify-between px-5 transition-[height] duration-700 ease-(--ease-soft) sm:px-8 lg:px-12 ${
-          scrolled ? "h-16 lg:h-[4.5rem]" : "h-20 lg:h-24"
+    <>
+      <header
+        className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-700 ease-(--ease-soft) ${
+          scrolled ? "border-b border-ink/8 bg-paper/85 backdrop-blur-md" : "border-b border-transparent"
         }`}
       >
-        <Link
-          href="/"
-          className="relative z-10 block shrink-0"
-          aria-label={`${site.name} — начало`}
+        <div
+          className={`mx-auto flex max-w-[1600px] items-center justify-between px-5 transition-[height] duration-700 ease-(--ease-soft) sm:px-8 lg:px-12 ${
+            scrolled ? "h-16 lg:h-[4.5rem]" : "h-20 lg:h-24"
+          }`}
         >
-          <Image
-            src={logo.src}
-            alt={site.brand}
-            width={logo.width}
-            height={logo.height}
-            preload
-            sizes="220px"
-            className={`w-auto transition-[height] duration-700 ease-(--ease-soft) ${
-              scrolled ? "h-10 lg:h-11" : "h-11 lg:h-14"
-            }`}
-          />
-        </Link>
+          <Link href="/" className="block shrink-0" aria-label={`${site.name} — начало`}>
+            <Image
+              src={logo.src}
+              alt={site.brand}
+              width={logo.width}
+              height={logo.height}
+              preload
+              sizes="220px"
+              className={`w-auto transition-[height] duration-700 ease-(--ease-soft) ${
+                scrolled ? "h-10 lg:h-11" : "h-11 lg:h-14"
+              }`}
+            />
+          </Link>
 
-        <nav aria-label="Основна навигация" className="hidden lg:block">
-          <ul className="flex items-center gap-10 xl:gap-12">
-            {nav.map((item) => (
-              <li key={item.href}>
+          <nav aria-label="Основна навигация" className="hidden items-center gap-9 lg:flex xl:gap-11">
+            <ul className="flex items-center gap-8 xl:gap-10">
+              {links.map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    aria-current={isActive(item.href) ? "page" : undefined}
+                    className="link-line text-[0.95rem] text-ink-soft transition-colors duration-300 hover:text-ink aria-[current=page]:text-ink"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <Link
+              href="/kontakti"
+              aria-current={isActive("/kontakti") ? "page" : undefined}
+              className="flex h-11 items-center rounded-full border border-ink/80 px-6 text-[0.9rem] text-ink transition-colors duration-500 hover:bg-ink hover:text-paper aria-[current=page]:bg-ink aria-[current=page]:text-paper"
+            >
+              Запази час
+            </Link>
+          </nav>
+
+          <button
+            ref={toggleRef}
+            type="button"
+            onClick={() => setOpen(true)}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            aria-label="Отвори менюто"
+            className="-mr-2 flex h-11 w-11 items-center justify-center lg:hidden"
+          >
+            <span aria-hidden className="flex w-6 flex-col items-end gap-[7px]">
+              <span className="h-px w-6 bg-ink" />
+              <span className="h-px w-4 bg-ink" />
+            </span>
+          </button>
+        </div>
+      </header>
+
+      <MobileDrawer
+        ref={drawerRef}
+        open={open}
+        onClose={() => {
+          setOpen(false);
+          toggleRef.current?.focus();
+        }}
+        isActive={isActive}
+      />
+    </>
+  );
+}
+
+type DrawerProps = {
+  ref: React.Ref<HTMLDivElement>;
+  open: boolean;
+  onClose: () => void;
+  isActive: (href: string) => boolean;
+};
+
+// Мобилно меню: панел на 2/3 от екрана, който се плъзга от дясно.
+function MobileDrawer({ ref, open, onClose, isActive }: DrawerProps) {
+  return (
+    <div
+      className={`fixed inset-0 z-[60] lg:hidden ${open ? "" : "pointer-events-none"}`}
+      aria-hidden={!open}
+      inert={!open}
+    >
+      <div
+        onClick={onClose}
+        className={`absolute inset-0 bg-ink/30 backdrop-blur-[3px] transition-opacity duration-700 ease-(--ease-soft) ${
+          open ? "opacity-100" : "opacity-0"
+        }`}
+      />
+
+      <div
+        ref={ref}
+        id="mobile-menu"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Меню"
+        className={`drawer absolute inset-y-0 right-0 flex w-2/3 min-w-[16rem] max-w-sm flex-col bg-paper shadow-[-20px_0_60px_rgba(30,28,26,0.12)] transition-transform duration-700 ease-(--ease-soft) ${
+          open ? "translate-x-0" : "translate-x-full"
+        } ${open ? "is-open" : ""}`}
+      >
+        <div className="flex h-20 items-center justify-end px-5">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Затвори менюто"
+            className="-mr-2 flex h-11 w-11 items-center justify-center"
+          >
+            <span aria-hidden className="relative block h-4 w-4">
+              <span className="absolute top-1/2 left-0 h-px w-full rotate-45 bg-ink" />
+              <span className="absolute top-1/2 left-0 h-px w-full -rotate-45 bg-ink" />
+            </span>
+          </button>
+        </div>
+
+        <nav aria-label="Мобилна навигация" className="flex-1 overflow-y-auto px-8 pt-4">
+          <ul className="space-y-1">
+            {nav.map((item, i) => (
+              <li key={item.href} className="drawer-item" style={{ ["--i" as string]: i }}>
                 <Link
                   href={item.href}
                   aria-current={isActive(item.href) ? "page" : undefined}
-                  className="link-line text-[0.72rem] font-medium tracking-[0.22em] text-ink uppercase"
+                  className="group inline-flex items-center gap-3 py-2.5 font-serif text-[2rem] leading-tight text-ink"
                 >
-                  {item.label}
+                  <span
+                    aria-hidden
+                    className="h-px w-0 bg-taupe-deep transition-[width] duration-500 ease-(--ease-soft) group-hover:w-5 group-aria-[current=page]:w-5"
+                  />
+                  <span className="group-aria-[current=page]:italic">{item.label}</span>
                 </Link>
               </li>
             ))}
           </ul>
         </nav>
 
-        <button
-          ref={toggleRef}
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          aria-label={open ? "Затвори менюто" : "Отвори менюто"}
-          className="relative z-10 -mr-2 flex h-11 w-11 items-center justify-center lg:hidden"
-        >
-          <span className="relative block h-3 w-7">
-            <span
-              className={`absolute left-0 h-px w-full bg-ink transition-transform duration-500 ease-(--ease-soft) ${
-                open ? "top-1.5 rotate-45" : "top-0"
-              }`}
-            />
-            <span
-              className={`absolute left-0 h-px bg-ink transition-all duration-500 ease-(--ease-soft) ${
-                open ? "top-1.5 w-full -rotate-45" : "top-3 w-2/3"
-              }`}
-            />
-          </span>
-        </button>
-      </div>
-
-      {/* Мобилно меню на цял екран */}
-      <div
-        id="mobile-menu"
-        hidden={!open}
-        className="fixed inset-0 bg-paper lg:hidden"
-      >
-        <div className="flex h-dvh flex-col justify-between px-6 pt-28 pb-10 sm:px-10">
-          <nav aria-label="Мобилна навигация">
-            <ul className="space-y-1">
-              {nav.map((item, i) => (
-                <li
-                  key={item.href}
-                  className="anim-rise"
-                  style={{ ["--delay" as string]: `${80 + i * 70}ms` }}
-                >
-                  <Link
-                    href={item.href}
-                    aria-current={isActive(item.href) ? "page" : undefined}
-                    className="group flex items-baseline gap-5 py-2"
-                  >
-                    <span className="w-6 font-serif text-sm text-taupe-deep italic">
-                      0{i + 1}
-                    </span>
-                    <span className="font-serif text-[2.6rem] leading-tight text-ink group-aria-[current=page]:italic">
-                      {item.label}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          <div
-            className="anim-rise space-y-5 border-t border-ink/10 pt-6"
-            style={{ ["--delay" as string]: "520ms" }}
+        <div className="drawer-item px-8 pb-10" style={{ ["--i" as string]: nav.length + 1 }}>
+          <Link
+            href="/kontakti"
+            className="flex h-12 items-center justify-center rounded-full bg-ink text-[0.9rem] text-paper"
           >
-            <p className="eyebrow">
-              {site.role} · {site.city}
-            </p>
-            <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink-soft">
-              {contactLinks.tel && <a href={contactLinks.tel}>{site.phoneDisplay || site.phone}</a>}
-              {contactLinks.instagram && (
-                <a href={contactLinks.instagram} target="_blank" rel="noopener noreferrer">
-                  Instagram
+            Запази час
+          </Link>
+          <div className="mt-6 flex items-center gap-3">
+            {[
+              { href: contactLinks.instagram, label: "Instagram", icon: "instagram" as const },
+              { href: contactLinks.facebook, label: "Facebook", icon: "facebook" as const },
+            ]
+              .filter((s) => s.href)
+              .map((s) => (
+                <a
+                  key={s.label}
+                  href={s.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={s.label}
+                  className="flex h-11 w-11 items-center justify-center rounded-full border border-ink/15 text-ink transition-colors duration-500 hover:bg-ink hover:text-paper"
+                >
+                  <SocialIcon name={s.icon} />
                 </a>
-              )}
-              {contactLinks.facebook && (
-                <a href={contactLinks.facebook} target="_blank" rel="noopener noreferrer">
-                  Facebook
-                </a>
-              )}
-              <Link href="/kontakti" className="link-line">
-                Запази час
-              </Link>
-            </div>
+              ))}
+            <span className="ml-1 text-sm text-muted">{site.city}</span>
           </div>
         </div>
       </div>
-    </header>
+    </div>
   );
 }
